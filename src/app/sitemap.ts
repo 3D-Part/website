@@ -3,10 +3,9 @@ import { categoriesServices } from "../../services/categoriesServices";
 import { productsServices } from "../../services/productsServices";
 import { getInfoPages } from "@/shared/services/infoPages";
 
-// Kept for a day like the pages, and made again when the API says something
-// changed. A slow API must not break the build (Next gives a page 60 seconds):
+// Kept for an hour. A slow API must not break the build (Next gives a page 60 seconds):
 // what does not come in time is left out until the next refresh.
-export const revalidate = 86400;
+export const revalidate = 3600;
 export const maxDuration = 60;
 
 const WAIT_MS = 40_000;
