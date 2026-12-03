@@ -28,7 +28,7 @@ const MobileMenu: React.FC<{ links: MenuItem[]; onClick: () => void }> = ({
   }, []);
 
   return (
-    <motion.div className="fixed top-0 left-0 z-[200] w-screen h-screen bg-neutral-900 py-4">
+    <motion.div className="fixed inset-0 z-[200] h-[100dvh] overflow-hidden bg-neutral-900 py-4">
       <div className="flex items-center justify-center pb-6 border-b border-solid border-neutral-600">
         <Link
           href={"/"}
@@ -45,7 +45,8 @@ const MobileMenu: React.FC<{ links: MenuItem[]; onClick: () => void }> = ({
           />
         </Link>
       </div>
-      <div className="overflow-y-auto h-[calc(100%-68px)] flex flex-col">
+      {/* scrolls up and down only: nothing in the menu may push it sideways */}
+      <div className="overflow-y-auto overflow-x-hidden h-[calc(100%-68px)] flex flex-col">
         <div>
           <MobileLinks
             links={links}
@@ -54,8 +55,9 @@ const MobileMenu: React.FC<{ links: MenuItem[]; onClick: () => void }> = ({
             nestedIteration={0}
           />
         </div>
-        <div className="flex flex-col justify-end flex-1 gap-6 px-10 pb-10 py-14 w-fit">
-          <div className="flex gap-9">
+        <div className="flex flex-col justify-end flex-1 gap-6 px-6 sm:px-10 pb-10 py-14 w-full min-w-0">
+          {/* phone and e-mail side by side when they fit, one under the other on a phone */}
+          <div className="flex flex-wrap gap-x-9 gap-y-4">
             <PhoneNumber />
             <Mail />
           </div>
@@ -70,7 +72,7 @@ const MobileMenu: React.FC<{ links: MenuItem[]; onClick: () => void }> = ({
               Srpski
             </Paragraph> */}
           </div>
-          <div className="flex items-center">
+          <div className="flex flex-wrap items-center">
             <TruckIcon />
             <Paragraph
               size="S"

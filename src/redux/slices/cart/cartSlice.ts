@@ -36,6 +36,13 @@ type CartState = {
 
 const cartProducts = getCartProducts();
 
+// The cart lives in localStorage and is shared by every open tab of the shop.
+// Each change starts from what is stored now, so a tab never writes back its
+// own old copy over products added in another tab.
+const latest = (state: CartState) => {
+  if (typeof window !== "undefined") state.cartProducts = getCartProducts();
+};
+
 const initialState = {
   cartProducts: cartProducts || [],
   cartModalVisible: false,
@@ -52,7 +59,12 @@ export const cart = createSlice({
     changePointsInCart: (state, action) => {
       state.points = action.payload
     },
-    resetCart: () => initialState,
+    // after an order: an empty cart (initialState holds the cart of the page load)
+    resetCart: () => ({ ...initialState, cartProducts: [] }),
+    // another tab changed the cart: show what is stored now
+    syncCartFromStorage: (state, action: { payload: CartProductsType[] }) => {
+      state.cartProducts = action.payload;
+    },
     // the prices, sale prices and stock as the shop has them now; a cart can be
     // days old and must never show a price that no longer (or not yet) applies
     refreshCartProducts: (
@@ -85,6 +97,7 @@ export const cart = createSlice({
       }
     ) => {
       const { productId, amount, productData, shouldNotify } = action.payload;
+      latest(state);
       const productIndex = state.cartProducts.findIndex(
         (product) => product.idProduct === productId
       );
@@ -108,6 +121,7 @@ export const cart = createSlice({
       action: { payload: { productId: string; amount: number }; type: any }
     ) => {
       const { productId, amount } = action.payload;
+      latest(state);
 
       const productIndex = state.cartProducts.findIndex(
         (product) => product.idProduct === productId
@@ -124,6 +138,7 @@ export const cart = createSlice({
     },
     removeProduct: (state, action) => {
       const { productId } = action.payload;
+      latest(state);
 
       const productIndex = state.cartProducts.findIndex(
         (product) => product.idProduct === productId
@@ -173,5 +188,6 @@ export const {
   changePromoCodeInCart,
   changeDiscount,
   refreshCartProducts,
+  syncCartFromStorage,
 } = cart.actions;
 export default cart.reducer;
