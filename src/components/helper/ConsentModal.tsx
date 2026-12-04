@@ -44,7 +44,7 @@ const ConsentModal = () => {
     userService
       .getUserProfile()
       .then((profile) => {
-        if (live && profile && profile.role === "user" && profile.marketingConsent == null) setAsk(true);
+        if (live && profile && profile.role === "user" && profile.marketingConsent === null) setAsk(true);
       })
       .catch(() => undefined);
     return () => {

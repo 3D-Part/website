@@ -71,7 +71,7 @@ const ProfilePage: FC = () => {
         discount: data.discount || 0
       });
       setTierInfo(data.tierInfo ?? null);
-      setMarketingConsent(data.marketingConsent ?? null);
+      setMarketingConsent("marketingConsent" in data ? data.marketingConsent ?? null : undefined);
     }
 
     try {
