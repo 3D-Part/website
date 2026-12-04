@@ -22,3 +22,10 @@ export const discountSelector = (state: RootState) => {
 export const pointsSelector = (state: RootState) => {
   return state.cartSlice.points;
 }
+export const courierIdSelector = (state: RootState) => {
+  return state.cartSlice.courierId;
+}
+
+export const cartProductsPriceSelector = (state: RootState) => {
+  return state.cartSlice.productsPrice;
+}

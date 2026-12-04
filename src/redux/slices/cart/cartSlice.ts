@@ -32,6 +32,10 @@ type CartState = {
   promoCode: null | CouponType;
   discount: number
   points: number
+  // the courier picked at the checkout (Settings → Delivery), null: the first
+  courierId: string | null
+  // the products price the cart shows (sale and tier prices), for the delivery
+  productsPrice: number
 };
 
 const cartProducts = getCartProducts();
@@ -49,7 +53,9 @@ const initialState = {
   successfulOrder: null,
   promoCode: null,
   discount: 0,
-  points: 0
+  points: 0,
+  courierId: null,
+  productsPrice: 0,
 } as CartState;
 
 export const cart = createSlice({
@@ -164,6 +170,12 @@ export const cart = createSlice({
       state.successfulOrder = action.payload;
     },
 
+    changeCourier: (state, action: { type: any; payload: string | null }) => {
+      state.courierId = action.payload;
+    },
+    changeCartProductsPrice: (state, action: { type: any; payload: number }) => {
+      state.productsPrice = action.payload;
+    },
     changePromoCodeInCart: (
       state,
       action: { type: any; payload: null | CouponType }
@@ -186,6 +198,8 @@ export const {
   decreaseProductWithAmount,
   changeSuccessfulOrder,
   changePromoCodeInCart,
+  changeCourier,
+  changeCartProductsPrice,
   changeDiscount,
   refreshCartProducts,
   syncCartFromStorage,

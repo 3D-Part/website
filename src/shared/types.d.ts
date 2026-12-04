@@ -268,6 +268,8 @@ export interface Order {
   products: OrderProduct[];
   price: string;
   shippingPrice: string;
+  // the courier picked at the checkout
+  deliveryCourier?: string | null;
   discount: string;
   total: string;
   status: string;

@@ -8,6 +8,7 @@ import CartProducts from "./CartProducts";
 import {
   CartProductsType,
   changeCartModalVisible,
+  changeCartProductsPrice,
   changePointsInCart,
   changePromoCodeInCart,
 } from "@/redux/slices/cart/cartSlice";
@@ -38,17 +39,20 @@ import Heading6 from "@/components/common/text/heading/Heading6";
 import { CartIcon } from "@/components/common/product/Product";
 import { getSalePrice } from "@/shared/helper/getSalePrice";
 import { useFreshCartPrices } from "@/shared/hooks/useFreshCartPrices";
-import { cartModalVisibleSelector } from "@/redux/slices/cart/cartSelectors";
+import { cartModalVisibleSelector, courierIdSelector } from "@/redux/slices/cart/cartSelectors";
+import { Delivery, deliveryFor, readDelivery, showsFreeLimit } from "@/shared/helper/delivery";
 import { tierLinePrice, useTierDiscounts } from "@/shared/hooks/useTierDiscounts";
 
 // Same rule as the API: the products price after sale and tier prices, and the
-// delivery price from Settings -> Delivery unless the products reach the limit
-// for free delivery. Discounts never apply to the delivery.
+// price of the picked courier from Settings -> Delivery, 0 when free delivery
+// is on and the products reach its limit. Discounts never apply to the delivery.
 const calculatePriceAndPost = (
   cart: CartProductsType[],
-  delivery: { cost: number; freeDeliveryLimit: number },
+  delivery: Delivery,
   // the tier percent of each product, by id
-  tierDiscounts: Record<string, number> = {}
+  tierDiscounts: Record<string, number> = {},
+  // the courier picked at the checkout, else the first one
+  courierId: string | null = null
 ) => {
   let price = 0;
 
@@ -64,12 +68,10 @@ const calculatePriceAndPost = (
       );
   });
 
-  const post =
-    cart.length > 0 && price < Number(delivery.freeDeliveryLimit)
-      ? Number(delivery.cost) || 0
-      : 0;
+  const shipping = deliveryFor(delivery, price, courierId);
+  const post = cart.length > 0 ? shipping.price : 0;
 
-  return { price, post };
+  return { price, post, shipping };
 };
 
 const Cart = () => {
@@ -99,11 +101,18 @@ const Cart = () => {
     userData?.tierInfo,
     cart.map((item) => item.idProduct)
   );
-  const { price, post } = calculatePriceAndPost(
+  const delivery = readDelivery(settings.settings.delivery);
+  const courierId = useAppSelector(courierIdSelector);
+  const { price, post, shipping } = calculatePriceAndPost(
     cart,
-    settings.settings.delivery,
-    tierDiscounts
+    delivery,
+    tierDiscounts,
+    courierId
   );
+  // the courier picker of the checkout needs it to say whether delivery is free
+  useEffect(() => {
+    dispatch(changeCartProductsPrice(price));
+  }, [price, dispatch]);
   // Same as the API: promo code and customer discount come off the products
   // together, and the delivery is added after them.
   // A code for some categories only is worked out by the API on the order
@@ -352,7 +361,7 @@ const Cart = () => {
       </div>}
 
       {/* FREE DELIVERY */}
-      {pathname !== "/shop/checkout" && <FreeDeliveryProgress currentAmount={price} freeDeliveryThreshold={settings.settings.delivery.freeDeliveryLimit} />}
+      {pathname !== "/shop/checkout" && showsFreeLimit(delivery) && <FreeDeliveryProgress currentAmount={price} freeDeliveryThreshold={delivery.freeDeliveryLimit} />}
 
       {/* PRICE DATA */}
       {status === 'authenticated' && <div className="flex items-center justify-between mt-2">
@@ -389,13 +398,23 @@ const Cart = () => {
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-2 mt-1">
-        <Paragraph size="M" weight="Regular" className="text-neutral-200">
-          Dostava{" "}
+      <div className="flex items-center justify-between gap-3 mb-2 mt-1">
+        <Paragraph size="M" weight="Regular" className="text-neutral-200 min-w-0">
+          Dostava
+          {shipping.courier ? (
+            <span className="text-neutral-400 text-sm"> ({shipping.courier.name})</span>
+          ) : null}
         </Paragraph>
-        <p className={`text-white text-[18px] font-exo2 font-semibold ${price >= settings.settings.delivery.freeDeliveryLimit ? 'line-through' : ''}`}>{`${settings.settings.delivery.cost.toFixed(
-          2
-        )} KM`}</p>
+        {cart.length > 0 && shipping.courier && shipping.fullPrice === 0 ? (
+          <p className="text-success-500 text-[18px] font-exo2 font-semibold whitespace-nowrap">Besplatno</p>
+        ) : cart.length > 0 && shipping.free ? (
+          <p className="flex items-baseline gap-2 whitespace-nowrap font-exo2 font-semibold">
+            <span className="text-neutral-400 text-sm line-through">{`${shipping.fullPrice.toFixed(2)} KM`}</span>
+            <span className="text-success-500 text-[18px]">Besplatno</span>
+          </p>
+        ) : (
+          <p className="text-white text-[18px] font-exo2 font-semibold whitespace-nowrap">{`${post.toFixed(2)} KM`}</p>
+        )}
       </div>
 
       {status === 'authenticated' && userData?.discount ? <div className="flex items-center justify-between my-3">

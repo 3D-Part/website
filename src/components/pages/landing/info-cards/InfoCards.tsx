@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import InfoCard from "./info-card/InfoCard";
 import Container from "@/components/common/container/Container";
 import useSettingsApi from "@/redux/api/useSettingsApi";
+import { readDelivery, showsFreeLimit } from "@/shared/helper/delivery";
 
 const InfoCards = () => {
   const { settings } = useSettingsApi();
@@ -12,15 +13,18 @@ const InfoCards = () => {
   // the default limit, so the real one has to wait until after hydration.
   const [isHydrated, setIsHydrated] = useState(false);
   useEffect(() => setIsHydrated(true), []);
-  const freeDeliveryLimit = isHydrated ? settings.settings.delivery.freeDeliveryLimit : 100;
+  const delivery = readDelivery(settings.settings.delivery);
+  const freeDeliveryLimit = isHydrated ? delivery.freeDeliveryLimit : 100;
+  // free delivery switched off: the card does not promise it
+  const freeShown = !isHydrated || showsFreeLimit(delivery);
 
   return (
     <Container className="px-4 py-[60px] w-full flex flex-col gap-5 items-center lg:flex-row lg:px-9 lg:pt-[84px] lg:pb-[104px]">
       <InfoCard
         borderColor="rgba(34, 197, 94, 1)"
         circleColor="rgba(34, 197, 94, 0.2)"
-        title="Besplatna dostava"
-        subtitle={`Za narudžbe iznad ${freeDeliveryLimit}KM`}
+        title={freeShown ? "Besplatna dostava" : "Dostava na adresu"}
+        subtitle={freeShown ? `Za narudžbe iznad ${freeDeliveryLimit}KM` : delivery.couriers.length ? "Izaberite poštu pri narudžbi" : "Na vašu adresu u cijeloj BiH"}
         icon={0}
       />
       <InfoCard

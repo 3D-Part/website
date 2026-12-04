@@ -25,6 +25,8 @@ export type SuccessfulOrderType = {
   }[];
   price: number;
   shippingPrice: number;
+  // the courier picked at the checkout
+  deliveryCourier?: string | null;
   discount: string;
   total: number;
   status: string;

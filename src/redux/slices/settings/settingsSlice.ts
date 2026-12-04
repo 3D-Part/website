@@ -17,7 +17,18 @@ export interface ISettings {
             },
             delivery: {
                 cost: number,
-                freeDeliveryLimit: number
+                freeDeliveryLimit: number,
+                // off: the delivery is always paid (missing: the limit applies)
+                freeDeliveryEnabled?: boolean,
+                // the couriers the customer picks from (Settings → Delivery)
+                couriers?: {
+                    id: string,
+                    name: string,
+                    price: number,
+                    description: string,
+                    logo: string,
+                    active: boolean
+                }[]
             },
             socialMedia?: {
                 instagram?: string;

@@ -92,7 +92,7 @@ const Successful = () => {
           ))}
 
           <div className="flex text-lg font-normal text-white bg-neutral-700 px-4 py-[21px]">
-            Dostava
+            Dostava{data?.deliveryCourier ? ` (${data.deliveryCourier})` : ""}
           </div>
           <div className="flex text-lg font-normal text-white bg-neutral-700 px-4 py-[21px]">
             {data?.shippingPrice} KM

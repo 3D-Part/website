@@ -11,6 +11,7 @@ import { changeIsGlobalLoading } from "@/redux/slices/ui/uiSlice";
 import { useRouter } from "next/navigation";
 import {
   cartProductsSelector,
+  courierIdSelector,
   pointsSelector,
   promoCodeSelectorAmount,
 } from "@/redux/slices/cart/cartSelectors";
@@ -20,6 +21,9 @@ import {
   resetCart,
 } from "@/redux/slices/cart/cartSlice";
 import PickupOptionForm from "./PickupOptionForm";
+import CourierPicker from "./CourierPicker";
+import useSettingsApi from "@/redux/api/useSettingsApi";
+import { deliveryFor, readDelivery } from "@/shared/helper/delivery";
 import ElectronicOptionForm from "./ElectronicOptionForm";
 import { saveElectronPaymentToLocal } from "@/components/pages/shop/checkout/saveElectronPaymentToLocal";
 import { clearCartProducts } from "@/shared/helper/cartProducts";
@@ -32,6 +36,8 @@ const CheckoutForm = () => {
   useFreshCartPrices();
   const promoCode = useAppSelector(promoCodeSelectorAmount);
   const points = useAppSelector(pointsSelector);
+  const courierId = useAppSelector(courierIdSelector);
+  const { settings } = useSettingsApi();
 
   const [buttonDisabled, setBUttonDisabled] = useState(false);
   const [payingOption, setPayingOption] = useState("0");
@@ -97,6 +103,11 @@ const CheckoutForm = () => {
     if (promoCode) {
       payload.code = promoCode.code;
     }
+    // the courier the customer sees picked (the first one until another is picked)
+    const courier = deliveryFor(readDelivery(settings.settings.delivery), 0, courierId).courier;
+    if (courier) {
+      payload.courierId = courier.id;
+    }
 
     try {
       const items = gaItems();
@@ -159,6 +170,7 @@ const CheckoutForm = () => {
           {payingOption === "0" && <PickupOptionForm />}
           {payingOption === "1" && <ElectronicOptionForm />}
         </div>
+        <CourierPicker />
         {/* ------ */}
         <input
           type="submit"
