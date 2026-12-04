@@ -44,7 +44,9 @@ export const usePageImages = (page: string): PageImage[] => {
     (image) =>
       image.active &&
       image.desktop &&
-      (image.page === page || (image.page === "shop" && page !== "home"))
+      // "shop": every page of the shop, not the home page or the info pages
+      (image.page === page ||
+        (image.page === "shop" && page !== "home" && !page.startsWith("info:")))
   );
 };
 
