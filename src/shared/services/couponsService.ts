@@ -23,4 +23,11 @@ const fetchCoupons = async (
   }
 };
 
-export const couponsService = { fetchCoupons };
+/**
+ * A code the customer typed: any running code of the shop, once per customer
+ * (the API answers 400 with the reason when it cannot be used).
+ */
+const applyCoupon = (code: string) =>
+  API.post<{ code: string }, CouponType>("shop/promotion-codes/apply", { code });
+
+export const couponsService = { fetchCoupons, applyCoupon };

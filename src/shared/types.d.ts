@@ -294,7 +294,9 @@ export interface CouponType {
   discountPercentage: string;
   startsAt: Date;
   endsAt: Date;
-  userPromotionCode: { isRedeemed: boolean }[];
+  userPromotionCode?: { isRedeemed: boolean }[];
+  categoryIds?: string[];
+  firstOrderOnly?: boolean;
 }
 
 interface CouponQueryParams {

@@ -124,29 +124,27 @@ const Cart = () => {
     price * (1 - (promoPercent + (Number(discount) || 0)) / 100) + post;
   const { status } = useSession();
 
-  const fetchCouponsAndAddDiscount = async (code: string) => {
+  // the code typed in the Promo kod field: any running code of the shop, once
+  // per customer and one per order, for a logged in customer
+  const fetchCouponsAndAddDiscount = async (typed: string) => {
+    const code = typed.trim();
     if (!code) {
+      return;
+    }
+    if (status !== "authenticated") {
+      notify("Prijavite se na svoj nalog da biste iskoristili promo kod.", { type: "info", toastId: 25253 });
       return;
     }
     try {
       dispatch(changeIsGlobalLoading(true));
-      const res = await couponsService.fetchCoupons();
-      let found = false;
-      res.rows.forEach((row) => {
-        // a code that has not started yet is refused at checkout as well
-        const started = !row.startsAt || new Date(row.startsAt) <= new Date();
-        if (row.code === code && started && !row.userPromotionCode?.[0]?.isRedeemed) {
-          dispatch(changePromoCodeInCart(row));
-          found = true;
-        } else {
-          //
-        }
-      });
-      if (!found) {
-        notify("Kod nije validan", { type: "error", toastId: 25252 });
-      }
-    } catch (error) {
-      console.error(error);
+      const coupon = await couponsService.applyCoupon(code);
+      dispatch(changePromoCodeInCart(coupon));
+      if (inputRef.current) inputRef.current.value = coupon.code;
+    } catch (error: any) {
+      const reason = error?.response?.data?.errors?.[0]?.message;
+      const message = typeof reason === "string" && reason ? reason : "Kod nije validan";
+      // one toast per reason: a new reason is not hidden behind the last one
+      notify(message, { type: "error", toastId: `promo-${message}` });
     }
     dispatch(changeIsGlobalLoading(false));
   };
