@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import InfoCard from "./info-card/InfoCard";
 import Container from "@/components/common/container/Container";
 import useSettingsApi from "@/redux/api/useSettingsApi";
-import { readDelivery, showsFreeLimit } from "@/shared/helper/delivery";
+import { lowestFreeLimit, readDelivery } from "@/shared/helper/delivery";
 
 const InfoCards = () => {
   const { settings } = useSettingsApi();
@@ -14,9 +14,10 @@ const InfoCards = () => {
   const [isHydrated, setIsHydrated] = useState(false);
   useEffect(() => setIsHydrated(true), []);
   const delivery = readDelivery(settings.settings.delivery);
-  const freeDeliveryLimit = isHydrated ? delivery.freeDeliveryLimit : 100;
-  // free delivery switched off: the card does not promise it
-  const freeShown = !isHydrated || showsFreeLimit(delivery);
+  // the lowest limit of the couriers (each can have its own) or the shop's
+  const freeDeliveryLimit = isHydrated ? lowestFreeLimit(delivery) : 100;
+  // no free delivery at all: the card does not promise it
+  const freeShown = !isHydrated || freeDeliveryLimit > 0;
 
   return (
     <Container className="px-4 py-[60px] w-full flex flex-col gap-5 items-center lg:flex-row lg:px-9 lg:pt-[84px] lg:pb-[104px]">

@@ -41,7 +41,7 @@ import { CartIcon } from "@/components/common/product/Product";
 import { getSalePrice } from "@/shared/helper/getSalePrice";
 import { useFreshCartPrices } from "@/shared/hooks/useFreshCartPrices";
 import { cartModalVisibleSelector, courierIdSelector } from "@/redux/slices/cart/cartSelectors";
-import { Delivery, deliveryFor, readDelivery, showsFreeLimit } from "@/shared/helper/delivery";
+import { Delivery, deliveryFor, freeLimitFor, readDelivery } from "@/shared/helper/delivery";
 import { tierLinePrice, useTierDiscounts } from "@/shared/hooks/useTierDiscounts";
 
 // Same rule as the API: the products price after sale and tier prices, and the
@@ -395,7 +395,10 @@ const Cart = () => {
       )}
 
       {/* FREE DELIVERY */}
-      {pathname !== "/shop/checkout" && showsFreeLimit(delivery) && <FreeDeliveryProgress currentAmount={price} freeDeliveryThreshold={delivery.freeDeliveryLimit} />}
+      {/* the limit of the picked (else the first) courier, or the shop's */}
+      {pathname !== "/shop/checkout" && freeLimitFor(delivery, shipping.courier) > 0 && shipping.fullPrice > 0 && (
+        <FreeDeliveryProgress currentAmount={price} freeDeliveryThreshold={freeLimitFor(delivery, shipping.courier)} />
+      )}
 
       {/* PRICE DATA */}
       {status === 'authenticated' && <div className="flex items-center justify-between mt-2">

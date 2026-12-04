@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { cartProductsSelector, cartProductsPriceSelector, courierIdSelector } from "@/redux/slices/cart/cartSelectors";
 import { changeCourier } from "@/redux/slices/cart/cartSlice";
 import { imageToAmazonURl } from "@/shared/helper/imageToAmazonUrl";
-import { isFreeDelivery, readDelivery, showsFreeLimit } from "@/shared/helper/delivery";
+import { freeLimitFor, isFreeDelivery, readDelivery } from "@/shared/helper/delivery";
 
 /**
  * The couriers of Settings → Delivery to pick from at the checkout: logo,
@@ -25,7 +25,9 @@ const CourierPicker = () => {
 
   const couriers = delivery.couriers;
   const current = couriers.find((courier) => courier.id === picked) ?? couriers[0];
-  const free = cart.length > 0 && isFreeDelivery(delivery, productsPrice);
+  // each courier can have its own free delivery limit
+  const freeWith = (courier: (typeof couriers)[number]) =>
+    cart.length > 0 && isFreeDelivery(delivery, productsPrice, courier);
 
   // a courier that is no longer offered is not kept
   useEffect(() => {
@@ -40,15 +42,13 @@ const CourierPicker = () => {
     <fieldset className="mt-8">
       <legend className="mb-1 text-xl font-semibold text-white">Dostava</legend>
       <p className="mb-3 text-sm text-neutral-400">
-        {free
-          ? "Vaša narudžba ima besplatnu dostavu. Izaberite kojom poštom da stigne."
-          : showsFreeLimit(delivery)
-            ? `Izaberite kojom poštom da stigne. Za narudžbe od ${delivery.freeDeliveryLimit.toFixed(2)} KM dostava je besplatna.`
-            : "Izaberite kojom poštom da stigne."}
+        Izaberite kojom poštom da stigne.
       </p>
       <div className="flex flex-col gap-3">
         {couriers.map((courier) => {
           const selected = courier.id === current?.id;
+          const free = freeWith(courier);
+          const limit = freeLimitFor(delivery, courier);
           return (
             <label
               key={courier.id}
@@ -90,6 +90,11 @@ const CourierPicker = () => {
                 </span>
                 {courier.description ? (
                   <span className="mt-1 block whitespace-pre-line text-sm text-neutral-300">{courier.description}</span>
+                ) : null}
+                {courier.price > 0 && limit > 0 && !free ? (
+                  <span className="mt-1 block text-xs text-success-500">
+                    Besplatna dostava za narudžbe od {limit.toFixed(2)} KM
+                  </span>
                 ) : null}
               </span>
             </label>
