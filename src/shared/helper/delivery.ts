@@ -14,6 +14,8 @@ export type Courier = {
   active: boolean;
   // free delivery with this courier from this products price; 0: the shop's
   freeFrom: number;
+  // never free with this courier: always paid, nothing promised
+  noFree: boolean;
 };
 
 export type Delivery = {
@@ -39,6 +41,7 @@ export const readDelivery = (raw: any): Delivery => {
         logo: courier.logo ? String(courier.logo) : "",
         active: true,
         freeFrom: Number(courier.freeFrom) > 0 ? Number(courier.freeFrom) : 0,
+        noFree: courier.noFree === true,
       })),
   };
 };
@@ -49,7 +52,9 @@ export const readDelivery = (raw: any): Delivery => {
  * show (also the old "always free" limit of 0).
  */
 export const freeLimitFor = (delivery: Delivery, courier?: Courier | null) =>
-  courier && courier.freeFrom > 0
+  courier?.noFree
+    ? 0
+    : courier && courier.freeFrom > 0
     ? courier.freeFrom
     : delivery.freeDeliveryEnabled && delivery.freeDeliveryLimit > 0
       ? delivery.freeDeliveryLimit
@@ -69,7 +74,9 @@ export const lowestFreeLimit = (delivery: Delivery) => {
 
 /** Same as the API: the courier's own limit, else the shop's switch and limit. */
 export const isFreeDelivery = (delivery: Delivery, productsPrice: number, courier?: Courier | null) =>
-  courier && courier.freeFrom > 0
+  courier?.noFree
+    ? false
+    : courier && courier.freeFrom > 0
     ? productsPrice >= courier.freeFrom
     : delivery.freeDeliveryEnabled && productsPrice >= delivery.freeDeliveryLimit;
 
