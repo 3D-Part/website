@@ -16,6 +16,7 @@ import JWT from "@/shared/helper/jwtToken";
 import AuthAPI from "@/shared/services/auth";
 import { userService } from "@/shared/services/userService";
 import TierSummary from "@/components/common/tier-badge/TierSummary";
+import EmailConsentToggle from "@/components/common/email-consent/EmailConsentToggle";
 import TierFrame from "@/components/common/tier-badge/TierFrame";
 import AvatarPicker from "@/components/common/tier-badge/AvatarPicker";
 import { avatarSrc, useAvatars } from "@/shared/avatars";
@@ -41,6 +42,8 @@ const ProfilePage: FC = () => {
   });
 
   const [tierInfo, setTierInfo] = useState<TierInfo | null>(null);
+  // undefined until the profile is read
+  const [marketingConsent, setMarketingConsent] = useState<boolean | null | undefined>(undefined);
   const [isLoading, setIsLoading] = useState(false);
   const avatars = useAvatars();
   const isVerified = useAppSelector(isUserVerifiedSelector);
@@ -68,6 +71,7 @@ const ProfilePage: FC = () => {
         discount: data.discount || 0
       });
       setTierInfo(data.tierInfo ?? null);
+      setMarketingConsent(data.marketingConsent ?? null);
     }
 
     try {
@@ -232,6 +236,7 @@ const ProfilePage: FC = () => {
                 </div>
               </div>
             </div>
+            {marketingConsent !== undefined && <EmailConsentToggle initial={marketingConsent} />}
             {/* ----------------------------------------------------------- */}
             <input
               type="submit"

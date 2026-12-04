@@ -47,6 +47,8 @@ export interface UserType {
   availablePoints: number;
   tier?: string | null;
   tierInfo?: TierInfo;
+  // the answer to the shop's e-mails: null until asked
+  marketingConsent?: boolean | null;
 }
 
 type updateProfilePayload = {
@@ -108,7 +110,18 @@ const getTierDiscounts = async (productIds: string[]) =>
     productIds: productIds.join(","),
   });
 
+export type ConsentAnswer = {
+  marketingConsent: boolean;
+  // the welcome code a yes gave (null after an order, or when the shop has none)
+  welcomeCode: { code: string; discountPercentage: number; endsAt: string | null } | null;
+};
+
+// yes or no to the shop's e-mails (news and sales)
+const setMarketingConsent = (consent: boolean) =>
+  API.put<{ consent: boolean }, ConsentAnswer>("users/profile/marketing-consent", { consent });
+
 export const userService = {
+  setMarketingConsent,
   getUserProfile,
   updateProfile,
   fetchUserProfile,

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useAppSelector } from "@/redux/hooks";
 import { cartModalVisibleSelector } from "@/redux/slices/cart/cartSelectors";
 import { newsletterService } from "@/shared/services/newsletterService";
@@ -31,6 +32,8 @@ const ASSISTANT_STATUS = process.env.NEXT_PUBLIC_BACKEND_URL + "shop/assistant/s
  */
 const NewsletterPopup = () => {
   const pathname = usePathname();
+  // a logged in customer is asked by the consent window instead
+  const { status } = useSession();
   const cartOpen = useAppSelector(cartModalVisibleSelector);
   // allowed for this visitor (not closed lately, not signed up)
   const [allowed, setAllowed] = useState(false);
@@ -94,7 +97,7 @@ const NewsletterPopup = () => {
     }
   };
 
-  if (!allowed || !due || closed || hiddenHere || cartOpen) return null;
+  if (!allowed || !due || closed || hiddenHere || cartOpen || status !== "unauthenticated") return null;
 
   return (
     <div

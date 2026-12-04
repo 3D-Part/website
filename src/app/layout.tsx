@@ -13,6 +13,7 @@ import GoogleAnalytics from "./GoogleAnalytics";
 import Script from "next/script";
 import ShopAssistant from "@/components/helper/ShopAssistant";
 import NewsletterPopup from "@/components/helper/NewsletterPopup";
+import ConsentModal from "@/components/helper/ConsentModal";
 import SiteTracker from "@/components/helper/SiteTracker";
 import NonRendableComponent from "@/components/helper/NonRendableComponent";
 
@@ -97,6 +98,7 @@ export default function RootLayout({
             <NonRendableComponent />
             <ShopAssistant />
             <NewsletterPopup />
+            <ConsentModal />
             <SiteTracker />
             <Header />
             <Lights />
