@@ -30,4 +30,8 @@ const fetchCoupons = async (
 const applyCoupon = (code: string) =>
   API.post<{ code: string }, CouponType>("shop/promotion-codes/apply", { code });
 
-export const couponsService = { fetchCoupons, applyCoupon };
+/** Saves a code the customer got to their account, for a later order. */
+const claimCoupon = (code: string) =>
+  API.post<{ code: string }, CouponType>("shop/promotion-codes/claim", { code });
+
+export const couponsService = { fetchCoupons, applyCoupon, claimCoupon };

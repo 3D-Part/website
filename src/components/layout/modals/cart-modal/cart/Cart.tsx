@@ -22,6 +22,7 @@ import {
 import Button from "@/components/common/button/Button";
 import { changeIsGlobalLoading } from "@/redux/slices/ui/uiSlice";
 import { couponsService } from "@/shared/services/couponsService";
+import { CouponType } from "@/shared/types";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { MdClear } from "react-icons/md";
@@ -123,6 +124,23 @@ const Cart = () => {
   const total =
     price * (1 - (promoPercent + (Number(discount) || 0)) / 100) + post;
   const { status } = useSession();
+  // the customer's saved, unused codes, to pick one at the checkout
+  const [ownCodes, setOwnCodes] = useState<CouponType[]>([]);
+  useEffect(() => {
+    if (status !== "authenticated" || pathname !== "/shop/checkout") return;
+    couponsService
+      .fetchCoupons()
+      .then((res) =>
+        setOwnCodes(
+          res.rows.filter(
+            (row) =>
+              new Date(row.startsAt) <= new Date() &&
+              (row.userPromotionCode ?? []).some((own) => !own.isRedeemed)
+          )
+        )
+      )
+      .catch(() => setOwnCodes([]));
+  }, [status, pathname]);
 
   // the code typed in the Promo kod field: any running code of the shop, once
   // per customer and one per order, for a logged in customer
@@ -357,6 +375,24 @@ const Cart = () => {
           Uracunaj
         </Button>
       </div>}
+      {pathname === "/shop/checkout" && ownCodes.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 mb-1">
+          <span className="text-xs text-neutral-400">Vaši kodovi:</span>
+          {ownCodes.map((own) => (
+            <button
+              key={own.id}
+              type="button"
+              onClick={() => fetchCouponsAndAddDiscount(own.code)}
+              className={`px-2 py-1 text-xs font-semibold rounded border transition-colors ${promoCode?.code === own.code
+                ? "border-success-500 text-success-500"
+                : "border-primary-500 text-white hover:bg-[rgba(59,130,246,0.3)]"
+                }`}
+            >
+              {own.code} −{Number(own.discountPercentage)}%
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* FREE DELIVERY */}
       {pathname !== "/shop/checkout" && showsFreeLimit(delivery) && <FreeDeliveryProgress currentAmount={price} freeDeliveryThreshold={delivery.freeDeliveryLimit} />}
