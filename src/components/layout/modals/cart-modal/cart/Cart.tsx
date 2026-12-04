@@ -322,6 +322,12 @@ const Cart = () => {
             required
             defaultValue={promoCode?.code}
             ref={inputRef}
+            // Enter applies the code (and never sends the order around it)
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              fetchCouponsAndAddDiscount(e.currentTarget.value || "");
+            }}
           />
           {promoCode && (
             <MdClear
