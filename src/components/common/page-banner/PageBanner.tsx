@@ -37,15 +37,26 @@ export type PageImage = {
   active?: boolean;
 };
 
-export const usePageImages = (page: string): PageImage[] => {
+// a page key as written: the address of a page comes URL encoded
+// ("Elegoo%20Rapid%20PLA%2B"), the saved key as the slug is ("Elegoo Rapid PLA+")
+const decoded = (key: string) => {
+  try {
+    return decodeURIComponent(key);
+  } catch {
+    return key;
+  }
+};
+
+export const usePageImages = (rawPage: string): PageImage[] => {
   const { settings } = useSettingsApi();
   const images: PageImage[] = (settings?.settings as any)?.pageImages || [];
+  const page = decoded(rawPage);
   return images.filter(
     (image) =>
       image.active &&
       image.desktop &&
       // "shop": every page of the shop, not the home page or the info pages
-      (image.page === page ||
+      (decoded(image.page) === page ||
         (image.page === "shop" && page !== "home" && !page.startsWith("info:")))
   );
 };
