@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import Spinner from "@/components/common/spinner/Spinner";
 import { ProductPaginatedInterface, productsServices } from "../../../../../services/productsServices";
 import { saleService } from "@/shared/services/saleService";
+import { fetchHomeSections, fetchSectionProducts } from "@/shared/helper/homeSections";
 // import Filters from "../common/filters/Filters";
 import FiltersSidebar from "../common/filters/FiltersSidebar";
 import FilterHeader from "../common/FilterHeader";
@@ -36,6 +37,10 @@ const AllProducts = ({ queryParams }: { queryParams: any }) => {
     const searchParams = useSearchParams();
     const manufacturerId = searchParams.get("manufacturerId");
     const saleQuery = searchParams.get("sale");
+    // a home section of the admin: only its products, in its order
+    const sectionQuery = searchParams.get("section");
+    const [sectionTitle, setSectionTitle] = useState<string | null>(null);
+    const sectionProducts = useRef<{ id: string; rows: any[] } | null>(null);
     const { toggleFilteringSidebar } = useUiApi();
 
     // Close sidebar on page load
@@ -52,6 +57,32 @@ const AllProducts = ({ queryParams }: { queryParams: any }) => {
 
 
             setIsLoading(true);
+            if (sectionQuery) {
+                try {
+                    if (sectionProducts.current?.id !== sectionQuery) {
+                        const section = (await fetchHomeSections()).find((s) => s.id === sectionQuery);
+                        setSectionTitle(section?.title ?? null);
+                        sectionProducts.current = {
+                            id: sectionQuery,
+                            rows: section ? await fetchSectionProducts(section.productIds) : [],
+                        };
+                    }
+                    const all = sectionProducts.current.rows;
+                    const end = offset + initCount;
+                    const pageRows = all.slice(offset, end);
+                    setData((prev) => ({
+                        count: all.length,
+                        rows: append ? [...prev.rows, ...pageRows] : pageRows,
+                    }));
+                    setHasMore(end < all.length);
+                } catch {
+                    setData({ count: 0, rows: [] });
+                    setHasMore(false);
+                } finally {
+                    setIsLoading(false);
+                }
+                return;
+            }
             // If sale query param is present and true, fetch sale products instead
             if (saleQuery) {
                 try {
@@ -115,14 +146,14 @@ const AllProducts = ({ queryParams }: { queryParams: any }) => {
             setHasMore(offset < res.count);
             setIsLoading(false);
         },
-        [priceMin, priceMax, field, order, manufacturerId, offset, hasMore, filterByProductAttributes, saleQuery, search]
+        [priceMin, priceMax, field, order, manufacturerId, offset, hasMore, filterByProductAttributes, saleQuery, sectionQuery, search]
     );
 
     // Initial + filters/sorting load
     useEffect(() => {
         setOffset(0);
         setHasMore(true);
-    }, [priceMin, priceMax, field, order, manufacturerId, params.slug, filterByProductAttributes]);
+    }, [priceMin, priceMax, field, order, manufacturerId, params.slug, filterByProductAttributes, sectionQuery]);
 
     // Fetch products when offset is 0 (initial load or after filter change)
     useEffect(() => {
@@ -206,7 +237,7 @@ const AllProducts = ({ queryParams }: { queryParams: any }) => {
                 setField={setField}
                 setOrder={setOrder}
             />
-            <FilterHeader sort={{ field, order, setField, setOrder }} title="Proizvodi" count={data.count} />
+            <FilterHeader sort={{ field, order, setField, setOrder }} title={(sectionQuery && sectionTitle) || "Proizvodi"} count={data.count} />
 
             <ProductGrid productList={data.rows} />
             {isLoading && <Spinner />}

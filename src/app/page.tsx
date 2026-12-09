@@ -9,6 +9,7 @@ import ProductOffer from "@/components/pages/landing/product-offers/ProductOffer
 import ProductsBestSelling from "@/components/pages/landing/products-best-selling/ProductsBestSelling";
 import ProductsRecommended from "@/components/pages/landing/products-recommended/ProductsRecommended";
 import ProductsSale from "@/components/pages/landing/products-sale/ProductsSale";
+import HomeSections from "@/components/pages/landing/home-sections/HomeSections";
 import SliderServer from "@/components/pages/landing/slider/SliderServer";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ export default function Home() {
       <ProductOffer />
       <ProductsRecommended />
       <ProductsSale />
+      <HomeSections />
       <ProductsBestSelling />
       <ContactUs />
       <Blog />
