@@ -8,7 +8,7 @@ import Button from "@/components/common/button/Button";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { fetchHomeSections, fetchSectionProducts } from "@/shared/helper/homeSections";
+import { fetchHomeSections, fetchSectionProducts, groupHref } from "@/shared/helper/homeSections";
 
 type Shown = { id: string; title: string; products: any[] };
 
@@ -40,7 +40,7 @@ const HomeSections = () => {
   return (
     <>
       {sections.map((section) => {
-        const href = `/shop/all?section=${encodeURIComponent(section.id)}`;
+        const href = groupHref(section.id);
         return (
           <Container key={section.id} className="w-full mb-[60px] lg:mb-24 lg:px-9">
             <Products

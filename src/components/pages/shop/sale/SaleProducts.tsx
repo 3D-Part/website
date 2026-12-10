@@ -7,7 +7,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import Spinner from "@/components/common/spinner/Spinner";
 import { ProductPaginatedInterface, productsServices } from "../../../../../services/productsServices";
 import { saleService } from "@/shared/services/saleService";
-import { fetchHomeSections, fetchSectionProducts } from "@/shared/helper/homeSections";
+import { fetchGroup, fetchSectionProducts } from "@/shared/helper/homeSections";
 // import Filters from "../common/filters/Filters";
 import FiltersSidebar from "../common/filters/FiltersSidebar";
 import ProductGrid from "../common/product-grid/ProductGrid";
@@ -15,7 +15,7 @@ import useUiApi from "@/redux/api/useUiApi";
 import { useListingMemory, useRestoredListing } from "../common/listingMemory";
 import Filters from "../common/filters/Filters";
 
-const SaleProducts = () => {
+const SaleProducts = ({ sectionId }: { sectionId?: string } = {}) => {
     const initCount = 30;
     const searchParams = useSearchParams();
 
@@ -47,7 +47,7 @@ const SaleProducts = () => {
     const manufacturerId = searchParams.get("manufacturerId");
     const saleQuery = searchParams.get("sale");
     // a home section of the admin: only its products, in its order
-    const sectionQuery = searchParams.get("section");
+    const sectionQuery = sectionId ?? searchParams.get("section");
     const [sectionTitle, setSectionTitle] = useState<string | null>(null);
     const sectionProducts = useRef<{ id: string; rows: any[] } | null>(null);
     const { toggleFilteringSidebar } = useUiApi();
@@ -69,7 +69,7 @@ const SaleProducts = () => {
             if (sectionQuery) {
                 try {
                     if (sectionProducts.current?.id !== sectionQuery) {
-                        const section = (await fetchHomeSections()).find((s) => s.id === sectionQuery);
+                        const section = await fetchGroup(sectionQuery);
                         setSectionTitle(section?.title ?? null);
                         sectionProducts.current = {
                             id: sectionQuery,
