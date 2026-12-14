@@ -9,9 +9,8 @@ interface InfoParams {
   params: Promise<{ slug: string }>;
 }
 
-// pages are rendered on the first visit and kept for a minute (see infoPages.ts)
-export const revalidate = 300;
-export const generateStaticParams = async () => [];
+// Made on every visit from fresh shop data (services/setup.ts), so a change
+// in the admin shows at once.
 
 // metadata and the page ask once
 const pageOf = cache(getInfoPage);

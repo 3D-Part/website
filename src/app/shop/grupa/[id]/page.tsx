@@ -9,8 +9,8 @@ type PageProps = {
     params: Promise<{ id: string }>;
 };
 
-// Rendered on first visit, then served from cache.
-export const generateStaticParams = async () => [];
+// Made on every visit from fresh shop data (services/setup.ts), so a change
+// in the admin shows at once.
 
 /** The admin's product group of this address, when it has a page (published, or a home slider). */
 const findGroup = async (id: string): Promise<HomeSection | null> => {

@@ -31,8 +31,8 @@ interface ProductParams {
   }>;
 }
 
-// Rendered on first visit, then served from cache.
-export const generateStaticParams = async () => [];
+// Made on every visit from fresh shop data (services/setup.ts), so a change
+// in the admin shows at once.
 
 export const generateMetadata = async (props: ProductParams): Promise<Metadata> => {
   const params = await props.params;

@@ -22,6 +22,10 @@ const exo2 = Exo_2({
   subsets: ["latin"],
 });
 
+// Every page is made on each visit, never kept by the server or CloudFront:
+// what the admin changes shows on the next page load (services/setup.ts).
+export const dynamic = "force-dynamic";
+
 export const viewport: Viewport = {
   colorScheme: "dark",
 };

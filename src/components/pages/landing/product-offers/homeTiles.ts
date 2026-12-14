@@ -1,8 +1,8 @@
 import { cached } from "../../../../../services/setup";
 /**
  * The two tiles under the home slider, as the admin set them in the settings
- * (`homeTiles`). Read on the server so they are in the first HTML; kept for a
- * minute. Until the admin saves them, or when the API cannot be reached, the
+ * (`homeTiles`). Read on the server so they are in the first HTML, fresh on
+ * every visit. Until the admin saves them, or when the API cannot be reached, the
  * tiles the home page always had.
  */
 export type HomeTile = {
