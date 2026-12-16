@@ -101,12 +101,10 @@ export default async function ProductPage(props: ProductParams) {
         priceCurrency: "BAM",
         price: Number(saleOffer ?? data.price).toFixed(2),
         itemCondition: "https://schema.org/NewCondition",
-        // in stock first; made to order counts only once the stock runs out
+        // not in stock can still be ordered, with a longer delivery
         availability: data.quantity > 0
           ? "https://schema.org/InStock"
-          : data.isBackorder
-          ? "https://schema.org/BackOrder"
-          : "https://schema.org/OutOfStock",
+          : "https://schema.org/BackOrder",
       },
     };
 
