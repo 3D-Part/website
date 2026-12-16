@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useCallback, useRef } from "react";
 // import Filters from "../common/filters/Filters";
 import FiltersSidebar from "../common/filters/FiltersSidebar";
+import { useScrollToListOnChange } from "../common/scrollToList";
 import FilterHeader from "../common/FilterHeader";
 import ActiveFilters from "../common/ActiveFilters";
 import { parseFilters } from "@/shared/helper/attributeFilters";
@@ -41,6 +42,13 @@ const CategoryProducts: React.FC<{ categoryAttributes: Array<CategoryAttributesI
     restored,
     { priceMin, priceMax, field, order, filterByProductAttributes, data, offset, hasMore },
     isLoading
+  );
+
+  // a new filter or sort: the list from its top, not the page's top
+  const listRef = useScrollToListOnChange(
+    JSON.stringify([priceMin, priceMax, field, order, filterByProductAttributes]),
+    isLoading,
+    isRestoredView
   );
 
   const params = useParams();
@@ -192,7 +200,7 @@ const CategoryProducts: React.FC<{ categoryAttributes: Array<CategoryAttributesI
           resultCount={data.count}
         />
 
-        <div className="flex-1 min-w-0">
+        <div ref={listRef} className="flex-1 min-w-0">
           <FilterHeader docked sort={{ field, order, setField, setOrder }}
             title="Proizvodi"
             count={data.count}

@@ -10,6 +10,7 @@ import { saleService } from "@/shared/services/saleService";
 import { fetchGroup, fetchSectionProducts } from "@/shared/helper/homeSections";
 // import Filters from "../common/filters/Filters";
 import FiltersSidebar from "../common/filters/FiltersSidebar";
+import { useScrollToListOnChange } from "../common/scrollToList";
 import ProductGrid from "../common/product-grid/ProductGrid";
 import useUiApi from "@/redux/api/useUiApi";
 import { useListingMemory, useRestoredListing } from "../common/listingMemory";
@@ -42,6 +43,13 @@ const SaleProducts = ({ sectionId }: { sectionId?: string } = {}) => {
         { priceMin, priceMax, field, order, filterByProductAttributes, data, offset, hasMore },
         isLoading
     );
+
+  // a new filter or sort: the list from its top, not the page's top
+  const listRef = useScrollToListOnChange(
+    JSON.stringify([priceMin, priceMax, field, order, filterByProductAttributes]),
+    isLoading,
+    isRestoredView
+  );
 
     const params = useParams();
     const manufacturerId = searchParams.get("manufacturerId");
@@ -252,7 +260,7 @@ const SaleProducts = ({ sectionId }: { sectionId?: string } = {}) => {
                     setOrder={setOrder}
                 />
 
-                <div className="flex-1 min-w-0">
+                <div ref={listRef} className="flex-1 min-w-0">
                     <FilterHeader docked sort={{ field, order, setField, setOrder }} title={sectionQuery ? sectionTitle || "Proizvodi" : saleQuery ? "Proizvodi na akciji" : "Proizvodi"} count={data.count} />
 
                     <ProductGrid productList={data.rows} />
