@@ -31,6 +31,8 @@ type Message = {
   content: string;
   products?: ProductCard[];
   contact?: boolean;
+  // opens the shop with the products the assistant picked in the cart
+  cartLink?: string;
 };
 
 const GREETING =
@@ -131,7 +133,14 @@ const ShopAssistant = () => {
       const data = await res.json();
       setMessages((current) => [
         ...current,
-        { role: "assistant", content: data.reply, products: data.products || [], contact: !!data.contact },
+        {
+          role: "assistant",
+          content: data.reply,
+          products: data.products || [],
+          contact: !!data.contact,
+          // only our own cart link, never an address from elsewhere
+          cartLink: typeof data.cartLink === "string" && data.cartLink.startsWith("/korpa?") ? data.cartLink : undefined,
+        },
       ]);
     } catch {
       setMessages((current) => [
@@ -217,6 +226,15 @@ const ShopAssistant = () => {
                         <ProductMini key={card.id} card={card} />
                       ))}
                     </div>
+                  )}
+                  {message.cartLink && (
+                    <Link
+                      href={message.cartLink}
+                      onClick={() => setOpen(false)}
+                      className="block w-full py-2 text-sm font-semibold text-center text-white rounded-lg bg-primary-500 hover:bg-primary-600"
+                    >
+                      Dodaj u korpu
+                    </Link>
                   )}
                   {message.contact && (
                     <div className="p-3 space-y-2 border rounded-xl border-primary-500/40 bg-primary-500/10">

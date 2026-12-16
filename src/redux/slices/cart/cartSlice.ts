@@ -122,6 +122,27 @@ export const cart = createSlice({
       shouldNotify && notify("Proizvod je u korpi", { type: "success" });
       saveCartProducts(state.cartProducts);
     },
+    // a cart link (/korpa?dodaj=...): each product ends up at least at the
+    // amount of the link, so opening the same link twice does not double it
+    putProductsInCart: (
+      state,
+      action: {
+        payload: { productId: string; amount: number; productData: ProductDataType }[];
+        type: any;
+      }
+    ) => {
+      latest(state);
+      action.payload.forEach(({ productId, amount, productData }) => {
+        const item = state.cartProducts.find((product) => product.idProduct === productId);
+        if (item) {
+          item.amount = Math.max(item.amount, amount);
+          item.productData = productData;
+        } else {
+          state.cartProducts.push({ idProduct: productId, amount, productData });
+        }
+      });
+      saveCartProducts(state.cartProducts);
+    },
     decreaseProductWithAmount: (
       state,
       action: { payload: { productId: string; amount: number }; type: any }
@@ -194,6 +215,7 @@ export const {
   resetCart,
   removeProduct,
   addProductWithAmount,
+  putProductsInCart,
   changeCartModalVisible,
   decreaseProductWithAmount,
   changeSuccessfulOrder,
