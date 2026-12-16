@@ -29,12 +29,20 @@ const Check: React.FC<{
   count?: number;
   onChange: () => void;
 }> = ({ checked, disabled, label, count, onChange }) => (
+  // A click on the row toggles here, not through the hidden checkbox: the
+  // browser would focus that checkbox and scroll the page (the panel sticks)
+  // to it. The keyboard still uses the checkbox itself.
   <label
+    onClick={(event) => {
+      if ((event.target as HTMLElement).tagName === "INPUT") return;
+      event.preventDefault();
+      if (!disabled) onChange();
+    }}
     className={`flex items-center justify-between gap-3 py-1.5 text-sm ${
       disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer hover:text-white"
     } text-neutral-200`}
   >
-    <span className="flex items-center min-w-0 gap-3">
+    <span className="relative flex items-center min-w-0 gap-3">
       <input type="checkbox" className="sr-only peer" checked={checked} disabled={disabled} onChange={onChange} />
       <span
         className="flex items-center justify-center w-5 h-5 border rounded shrink-0 border-neutral-500 peer-checked:bg-primary-500 peer-checked:border-primary-500 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-400 [&>svg]:opacity-0 peer-checked:[&>svg]:opacity-100"
