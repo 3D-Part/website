@@ -7,7 +7,7 @@ import React from "react";
 import ContactUsButton from "./ContactUsButton";
 
 type ContactItem = { id: string; label: string; value: string; link: string };
-type ContactSection = { title: string; text: string; buttonLabel: string; items: ContactItem[] };
+type ContactSection = { title: string; text: string; buttonLabel: string; image?: string; items: ContactItem[] };
 
 // what the block always said, until the admin saves their own
 const DEFAULT_SECTION: ContactSection = {
