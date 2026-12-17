@@ -7,7 +7,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { notify } from "@/components/common/toast/Toastify";
 import { useEffect, useState } from "react";
 import { gaBeginCheckout, gaItem, gaPurchase } from "@/shared/lib/gtag";
-import { changeIsGlobalLoading } from "@/redux/slices/ui/uiSlice";
+import { changeIsCheckoutSubmitting, changeIsGlobalLoading } from "@/redux/slices/ui/uiSlice";
 import { useRouter } from "next/navigation";
 import {
   cartProductsSelector,
@@ -39,13 +39,11 @@ const CheckoutForm = () => {
   const courierId = useAppSelector(courierIdSelector);
   const { settings } = useSettingsApi();
 
-  const [buttonDisabled, setBUttonDisabled] = useState(false);
   const [payingOption, setPayingOption] = useState("0");
 
   const dispatch = useAppDispatch();
   const router = useRouter();
 
-  const isButtonDisabled = buttonDisabled || products.length === 0;
 
   const gaItems = () =>
     products.map((product) =>
@@ -63,9 +61,13 @@ const CheckoutForm = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const submitting = useAppSelector((state) => state.uiSlice.isCheckoutSubmitting);
+
   const handleSubmit = async (event: any) => {
     event.preventDefault();
-    setBUttonDisabled(true);
+    // one order per click, also when the button is clicked twice quickly
+    if (submitting || products.length === 0) return;
+    dispatch(changeIsCheckoutSubmitting(true));
     dispatch(changeIsGlobalLoading(true));
 
     const payload: any =
@@ -137,14 +139,15 @@ const CheckoutForm = () => {
         router.push("/shop/checkout/failed");
       }
     }
-    setBUttonDisabled(false);
+    dispatch(changeIsCheckoutSubmitting(false));
     dispatch(changeIsGlobalLoading(false));
   };
 
   return (
     <div className="w-full ">
       <Heading2>Kompletirajte svoju narudžbu</Heading2>
-      <form onSubmit={handleSubmit} className="w-full">
+      {/* sent with the Završi kupovinu button under the cart, on the right (form="checkout-form") */}
+      <form id="checkout-form" onSubmit={handleSubmit} className="w-full">
         <div className="flex gap-2 mt-8">
           <Radio
             name="pay"
@@ -171,17 +174,6 @@ const CheckoutForm = () => {
           {payingOption === "1" && <ElectronicOptionForm />}
         </div>
         <CourierPicker />
-        {/* ------ */}
-        <input
-          type="submit"
-          value={`Završi kupovinu `}
-          onSubmit={handleSubmit}
-          className={`w-full h-12 mt-10 text-base font-bold rounded-lg ${isButtonDisabled
-            ? "cursor-not-allowed bg-neutral-500"
-            : "cursor-pointer bg-primary-500"
-            }`}
-          disabled={isButtonDisabled}
-        />
       </form>
     </div>
   );

@@ -1,3 +1,4 @@
+import { productFamily } from "@/shared/helper/productFamily";
 import Container from "@/components/common/container/Container";
 import AdditionalData from "@/components/pages/shop/product/additional-data/AdditionalData";
 import MainData from "@/components/pages/shop/product/main-data/MainData";
@@ -108,9 +109,16 @@ export default async function ProductPage(props: ProductParams) {
       },
     };
 
-    const similarProductsData = await productsServices.getAllProducts({
-      sku: data.sku,
-    });
+    // the same line in other colours: same manufacturer and category, a name
+    // that starts the same way (not the SKU, which differs per colour)
+    const lineData = data.manufacturerId
+      ? await productsServices.getAllProducts({
+          manufacturerId: data.manufacturerId,
+          categoryId: data.categoryId,
+          limit: 100,
+        })
+      : { rows: [] as typeof data[] };
+    const similarProducts = productFamily(data, lineData.rows);
 
     data.images.forEach((img, i) => {
       if (img.isMain) {
@@ -142,7 +150,7 @@ export default async function ProductPage(props: ProductParams) {
             </div>
             <MainData
               productData={data}
-              similarProducts={similarProductsData.rows}
+              similarProducts={similarProducts}
             />
           </div>
 

@@ -88,6 +88,7 @@ const Cart = () => {
   useFreshCartPrices(cartOpen);
   const dispatch = useAppDispatch();
   const pathname = usePathname();
+  const submitting = useAppSelector((state) => state.uiSlice.isCheckoutSubmitting);
 
   const router = useRouter();
 
@@ -470,6 +471,21 @@ const Cart = () => {
         <p className="text-success-500 text-[28px] font-exo2 font-semibold">{`${(total - points).toFixed(2)} KM`}</p>
       </div>
 
+      {pathname === "/shop/checkout" ? (
+        // on the checkout the order is sent from here, under the total
+        <button
+          type="submit"
+          form="checkout-form"
+          disabled={submitting || cartLength === 0}
+          className={`w-full h-12 text-base font-bold rounded-lg text-white ${
+            submitting || cartLength === 0
+              ? "cursor-not-allowed bg-neutral-500"
+              : "cursor-pointer bg-primary-500 hover:bg-primary-600"
+          }`}
+        >
+          Završi kupovinu
+        </button>
+      ) : (
       <div className="flex items-center gap-3   bg-neutral-800">
         <Button
           onClick={() => {
@@ -507,6 +523,7 @@ const Cart = () => {
           </Button>
         </Link>
       </div>
+      )}
     </motion.div>
   );
 };

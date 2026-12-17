@@ -1,11 +1,9 @@
 "use client";
-import useSettingsApi from "@/redux/api/useSettingsApi";
 import { useAppDispatch } from "@/redux/hooks";
 import { changeIsContactModalVisible } from "@/redux/slices/ui/uiSlice";
 import React from "react";
 
-const ContactUsButton = () => {
-  const { settings } = useSettingsApi();
+const ContactUsButton: React.FC<{ label?: string }> = ({ label = "Kontaktirajte nas" }) => {
   const dispatch = useAppDispatch();
 
   return (
@@ -15,7 +13,7 @@ const ContactUsButton = () => {
         disabled:cursor-not-allowed`}
         onClick={() => dispatch(changeIsContactModalVisible(true))}
       >
-        Kontaktirajte nas
+        {label}
       </div>
     </div>
   );

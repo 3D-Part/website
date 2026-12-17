@@ -7,6 +7,8 @@ type UiState = {
   isUserVerified: boolean | null;
   favoriteProducts: string[];
   isContactModalVisible?: boolean;
+  // the order is being sent: the Završi kupovinu button under the cart waits
+  isCheckoutSubmitting: boolean;
 };
 
 const initialState = {
@@ -16,6 +18,7 @@ const initialState = {
   isUserVerified: null,
   favoriteProducts: [],
   isContactModalVisible: false,
+  isCheckoutSubmitting: false,
 } as UiState;
 
 export const ui = createSlice({
@@ -25,6 +28,9 @@ export const ui = createSlice({
     resetUi: () => initialState,
     changeIsGlobalLoading: (state, action) => {
       state.isGlobalLoading = action.payload;
+    },
+    changeIsCheckoutSubmitting: (state, action: { type: any; payload: boolean }) => {
+      state.isCheckoutSubmitting = action.payload;
     },
     changeIsContactModalVisible: (state, action) => {
       state.isContactModalVisible = action.payload;
@@ -76,6 +82,7 @@ export const {
   changeFavoriteProducts,
   changeSingleFavoriteProduct,
   changeIsContactModalVisible,
+  changeIsCheckoutSubmitting,
   changeIsFilteringSidebarVisible
 } = ui.actions;
 export default ui.reducer;

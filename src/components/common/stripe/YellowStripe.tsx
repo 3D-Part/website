@@ -33,9 +33,18 @@ const YellowStripe = () => {
 
     if (!text) return null;
 
+    // the colours the admin picked (Izgled sajta → Gornji baner), else the yellow
+    const HEX = /^#[0-9a-f]{6}$/i;
+    const background = settings?.settings?.banner?.background;
+    const color = settings?.settings?.banner?.color;
+
     return (
         <div
             className="h-10 lg:h-14 bg-secondary-500 text-black w-full overflow-hidden relative flex items-center"
+            style={{
+                ...(HEX.test(background || '') ? { background } : {}),
+                ...(HEX.test(color || '') ? { color } : {}),
+            }}
         >
             <div
                 className="flex whitespace-nowrap text-xl w-full font-bold animate-marquee"

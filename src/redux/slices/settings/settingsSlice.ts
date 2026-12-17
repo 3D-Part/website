@@ -7,7 +7,10 @@ export interface ISettings {
         id: string,
         settings: {
             banner: {
-                text: string
+                text: string,
+                // the stripe's colours from the admin (#rrggbb), when picked
+                background?: string,
+                color?: string
             },
             company: {
                 town: string,

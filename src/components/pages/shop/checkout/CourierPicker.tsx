@@ -71,6 +71,13 @@ const CourierPicker = () => {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={imageToAmazonURl(courier.logo)} alt={courier.name} className="max-h-full max-w-full object-contain" />
                 </span>
+              ) : courier.pickup ? (
+                // a shop instead of a courier's logo
+                <span className="flex h-10 w-16 shrink-0 items-center justify-center rounded bg-primary-500/15 text-primary-400">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                    <path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
               ) : null}
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">

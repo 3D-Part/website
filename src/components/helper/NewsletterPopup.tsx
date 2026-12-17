@@ -20,11 +20,10 @@ const HIDDEN_ON = ["/shop/checkout", "/login", "/profile-details", "/reset-passw
 const isHiddenOn = (pathname: string | null) =>
   !!pathname && HIDDEN_ON.some((path) => pathname === path || pathname.startsWith(path + "/"));
 
-const ASSISTANT_STATUS = process.env.NEXT_PUBLIC_BACKEND_URL + "shop/assistant/status";
-
 /**
- * A small newsletter sign-up: a card in the bottom right corner on a desktop,
- * a slim card along the bottom on a phone. It comes after 20 seconds on the
+ * The newsletter sign-up over the whole screen: the page darkens and a large
+ * card asks for the e-mail; after the sign-up it thanks and closes by itself.
+ * Esc, the cross, "Ne, hvala" or a click beside the card close it. It comes after 20 seconds on the
  * site or once 40% of a page is scrolled, whichever is first, never on the
  * checkout, the cart or the account pages. Closed, it stays away for 30 days;
  * after a sign-up (here or in the footer) it never comes back. The address
@@ -40,8 +39,6 @@ const NewsletterPopup = () => {
   // the time or the scroll has come
   const [due, setDue] = useState(false);
   const [closed, setClosed] = useState(false);
-  // the chat assistant's button sits in the same corner: the popup goes above it
-  const [assistant, setAssistant] = useState(false);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
 
@@ -70,14 +67,6 @@ const NewsletterPopup = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, [allowed, due, hiddenHere]);
 
-  useEffect(() => {
-    if (!allowed) return;
-    fetch(ASSISTANT_STATUS, { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => setAssistant(!!data?.enabled))
-      .catch(() => setAssistant(false));
-  }, [allowed]);
-
   const close = () => {
     if (state !== "done") markNewsletterDismissed();
     setClosed(true);
@@ -97,87 +86,116 @@ const NewsletterPopup = () => {
     }
   };
 
-  if (!allowed || !due || closed || hiddenHere || cartOpen || status !== "unauthenticated") return null;
+  const visible = allowed && due && !closed && !hiddenHere && !cartOpen && status === "unauthenticated";
+
+  // over the whole screen: the page does not scroll under it, Esc closes it
+  useEffect(() => {
+    if (!visible) return;
+    document.body.classList.add("overflow-hidden");
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("keydown", onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
+
+  if (!visible) return null;
 
   return (
     <div
-      role="dialog"
-      aria-label="Prijava na newsletter"
-      className={`fixed z-40 left-3 right-3 sm:left-auto sm:right-5 sm:w-[360px] ${
-        assistant ? "bottom-[84px]" : "bottom-3 sm:bottom-5"
-      } overflow-hidden rounded-2xl border border-white/10 bg-[#0f1220]/95 backdrop-blur-[14px] shadow-[0_18px_50px_-12px_rgba(0,0,0,0.8)] animate-[newsletterIn_.35s_ease-out]`}
+      className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-[newsletterIn_.35s_ease-out]"
+      onMouseDown={(event) => event.target === event.currentTarget && close()}
     >
-      {/* the blue glow and line of the site's buttons */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-primary-500 via-[#7c5cff] to-primary-400" />
-      <div aria-hidden className="pointer-events-none absolute -top-16 -right-12 h-40 w-40 rounded-full bg-primary-500/25 blur-3xl" />
-
-      <button
-        type="button"
-        onClick={close}
-        aria-label="Zatvori"
-        className="absolute z-10 flex items-center justify-center w-8 h-8 rounded-full top-2.5 right-2.5 text-neutral-400 hover:text-white hover:bg-white/10"
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Prijava na newsletter"
+        className="relative w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-[#0f1220] shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)]"
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-          <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-        </svg>
-      </button>
+        {/* the blue glow and line of the site's buttons */}
+        <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary-500 via-[#7c5cff] to-primary-400" />
+        <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 h-64 w-64 rounded-full bg-primary-500/25 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-[#7c5cff]/20 blur-3xl" />
 
-      <div className="relative p-4 sm:p-5">
-        {state === "done" ? (
-          <div className="flex items-center gap-3 pr-8">
-            <span className="flex items-center justify-center w-10 h-10 rounded-full shrink-0 bg-success-500/20 text-success-400">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
-                <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <p className="text-sm font-semibold text-white sm:text-base">
-              Hvala! Prijavljeni ste, javljamo vam prvi za akcije i novitete.
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="flex items-start gap-3 pr-8">
-              <span className="flex items-center justify-center w-10 h-10 rounded-xl shrink-0 bg-gradient-to-br from-primary-500 to-[#7c5cff] text-white shadow-lg shadow-primary-500/30">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Zatvori"
+          className="absolute z-10 flex items-center justify-center w-10 h-10 rounded-full top-3 right-3 text-neutral-400 hover:text-white hover:bg-white/10"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+            <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+          </svg>
+        </button>
+
+        <div className="relative px-6 py-8 text-center sm:px-10 sm:py-10">
+          {state === "done" ? (
+            <div className="flex flex-col items-center gap-4 py-6">
+              <span className="flex items-center justify-center w-16 h-16 rounded-full bg-success-500/20 text-success-400">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden>
+                  <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <p className="text-2xl font-bold text-white">Hvala, prijavljeni ste!</p>
+              <p className="text-neutral-300">Javljamo vam prvi za akcije, popuste i nove artikle.</p>
+            </div>
+          ) : (
+            <>
+              <span className="inline-flex items-center justify-center w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-primary-500 to-[#7c5cff] text-white shadow-lg shadow-primary-500/30">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                   <rect x="3" y="5" width="18" height="14" rx="2" />
                   <path d="M3 7l9 6 9-6" strokeLinejoin="round" />
                 </svg>
               </span>
-              <div className="min-w-0">
-                <p className="text-[15px] font-bold leading-snug text-white sm:text-base">
-                  Budite prvi koji saznaju za akcije i novitete
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                  Popusti i novi artikli stižu vam prvi na mejl. Bez spama, odjava jednim klikom.
-                </p>
-              </div>
-            </div>
-            <form onSubmit={submit} className="flex flex-col gap-2 mt-3.5 sm:flex-row sm:mt-4">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(event) => {
-                  setEmail(event.target.value);
-                  if (state === "error") setState("idle");
-                }}
-                placeholder="Vaš e-mail"
-                aria-label="E-mail"
-                className="w-full sm:flex-1 min-w-0 h-11 shrink-0 px-3.5 text-sm text-white border rounded-xl bg-white/5 border-white/15 placeholder:text-neutral-500 focus:outline-none focus:ring-0 focus:border-primary-500"
-              />
-              <button
-                type="submit"
-                disabled={state === "sending"}
-                className="h-11 px-5 text-sm font-semibold text-white rounded-xl shrink-0 bg-primary-500 hover:bg-primary-600 disabled:opacity-60 shadow-lg shadow-primary-500/25"
-              >
-                {state === "sending" ? "Šaljem..." : "Prijavi se"}
+              <p className="mt-5 text-2xl font-bold leading-tight text-white sm:text-3xl">
+                Budite prvi koji saznaju za akcije i novitete
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-neutral-300 sm:text-base">
+                Prijavite se na 3D Part newsletter i popusti, akcije i novi artikli stižu vam prvi na mejl.
+              </p>
+              <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 mt-5 text-sm text-neutral-200">
+                {["Akcije prije svih", "Novi filamenti i printeri", "Bez spama, odjava jednim klikom"].map((perk) => (
+                  <li key={perk} className="flex items-center gap-1.5">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" className="text-success-400" aria-hidden>
+                      <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {perk}
+                  </li>
+                ))}
+              </ul>
+              <form onSubmit={submit} className="flex flex-col gap-3 mt-7 sm:flex-row">
+                <input
+                  type="email"
+                  required
+                  autoFocus
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    if (state === "error") setState("idle");
+                  }}
+                  placeholder="Vaš e-mail"
+                  aria-label="E-mail"
+                  className="w-full sm:flex-1 min-w-0 h-12 px-4 text-base text-white border rounded-xl bg-white/5 border-white/15 placeholder:text-neutral-500 focus:outline-none focus:ring-0 focus:border-primary-500"
+                />
+                <button
+                  type="submit"
+                  disabled={state === "sending"}
+                  className="h-12 px-7 text-base font-semibold text-white rounded-xl shrink-0 bg-primary-500 hover:bg-primary-600 disabled:opacity-60 shadow-lg shadow-primary-500/25"
+                >
+                  {state === "sending" ? "Šaljem..." : "Prijavi se"}
+                </button>
+              </form>
+              {state === "error" && (
+                <p className="mt-2 text-sm text-error-400">Prijava nije uspjela. Provjerite adresu i pokušajte ponovo.</p>
+              )}
+              <button type="button" onClick={close} className="mt-5 text-sm text-neutral-400 underline-offset-2 hover:text-white hover:underline">
+                Ne, hvala
               </button>
-            </form>
-            {state === "error" && (
-              <p className="mt-2 text-xs text-error-400">Prijava nije uspjela. Provjerite adresu i pokušajte ponovo.</p>
-            )}
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

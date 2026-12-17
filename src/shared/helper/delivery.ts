@@ -16,6 +16,8 @@ export type Courier = {
   freeFrom: number;
   // never free with this courier: always paid, nothing promised
   noFree: boolean;
+  // personal pickup: the customer comes for the parcel, always free
+  pickup: boolean;
 };
 
 export type Delivery = {
@@ -36,12 +38,13 @@ export const readDelivery = (raw: any): Delivery => {
       .map((courier: any) => ({
         id: String(courier.id),
         name: String(courier.name),
-        price: Number(courier.price) || 0,
+        price: courier.pickup === true ? 0 : Number(courier.price) || 0,
         description: courier.description ? String(courier.description) : "",
         logo: courier.logo ? String(courier.logo) : "",
         active: true,
         freeFrom: Number(courier.freeFrom) > 0 ? Number(courier.freeFrom) : 0,
         noFree: courier.noFree === true,
+        pickup: courier.pickup === true,
       })),
   };
 };
