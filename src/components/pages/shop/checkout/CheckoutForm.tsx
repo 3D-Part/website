@@ -131,16 +131,20 @@ const CheckoutForm = () => {
       clearCartProducts();
       router.push("/shop/checkout/successful");
     } catch (error: any) {
-      if (error?.response?.data.errors[0].message) {
+      // an answer without a list of errors (a server error) must not break this
+      // handler too, or the button keeps spinning with no message
+      const message = error?.response?.data?.errors?.[0]?.message;
+      if (message) {
         setTimeout(() => {
-          notify(error?.response?.data.errors[0].message, { type: "error" });
+          notify(message, { type: "error" });
         }, 300);
       } else {
         router.push("/shop/checkout/failed");
       }
+    } finally {
+      dispatch(changeIsCheckoutSubmitting(false));
+      dispatch(changeIsGlobalLoading(false));
     }
-    dispatch(changeIsCheckoutSubmitting(false));
-    dispatch(changeIsGlobalLoading(false));
   };
 
   return (
